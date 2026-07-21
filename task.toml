@@ -1,0 +1,32 @@
+artifacts = ["/app/report.json"]
+
+[task]
+name = "dynamo/log-report"
+description = "Parse an Apache-style access log into a small JSON summary report."
+
+[metadata]
+category = "data_processing_and_etl"
+subcategory = "text_processing"
+task_objective = ["transform", "generate"]
+artifact_type = ["text_or_log_file", "generated_output_artifact"]
+expert_time_estimate_hours = 0.3
+model_tested = "GPT-5.4"
+agent_tested = "Terminus-2"
+difficulty_explanation = "Single-file log parsing with standard-library tools: count lines, collect distinct first-column IPs, and tally request paths from the quoted request line. The log format is unambiguous and no external dependencies are needed."
+solution_explanation = "Read /app/access.log line by line, skipping blanks. Count total lines for total_requests, add the first whitespace-separated field of each line to a set for unique_ips, and regex the path out of the quoted request line into a Counter to find top_path. Serialize the three keys to /app/report.json."
+verification_explanation = "Pytest loads /app/report.json, asserts it is a JSON object with exactly the three required keys, and checks each value against constants derived independently from the fixed input log (6 requests, 3 unique IPs, /index.html). File existence alone cannot pass. test.sh writes 1/0 to /logs/verifier/reward.txt and emits ctrf.json."
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 120.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []

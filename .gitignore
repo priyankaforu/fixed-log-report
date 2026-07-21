@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# Harbor run outputs
+jobs/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
